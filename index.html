@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Ryn, Would You Be My Valentine?</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #fdf8f5 0%, #f7e8ec 55%, #edf3ee 100%);
+      color: #261d22;
+      padding: 16px;
+      overflow: hidden;
+      position: relative;
+      transition: background 1.4s ease-in-out;
+    }
+
+    .petals-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .petal {
+      position: absolute;
+      top: -40px;
+      width: 14px;
+      height: 22px;
+      border-radius: 80% 0 80% 0;
+      background: rgba(249, 214, 224, 0.78);
+      animation: fall linear infinite;
+    }
+
+    .petal.white {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(226, 178, 193, 0.45);
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.9; }
+      100% { transform: translateY(105dvh) rotate(260deg); opacity: 0; }
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(183, 110, 134, 0.22);
+      border-radius: 24px;
+      padding: 24px 20px 30px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 14px 34px rgba(92, 58, 72, 0.12);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s ease;
+    }
+
+    .lily-header {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+      animation: gentleFloat 3.2s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .photo-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      background: #fdf2f5;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      margin-bottom: 10px;
+      border: 2px dashed #e29eb3;
+      padding: 12px;
+      position: relative;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      border-radius: 12px;
+    }
+
+    .upload-label {
+      display: inline-block;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #9d3c5c;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 4px 8px;
+    }
+
+    input[type="file"] { display: none; }
+
+    h1 {
+      margin: 4px 0 8px;
+      font-size: clamp(1.35rem, 5.2vw, 1.7rem);
+      line-height: 1.25;
+      color: #3a1f2b;
+    }
+
+    p {
+      margin: 0 auto;
+      max-width: 34ch;
+      font-size: clamp(0.95rem, 4vw, 1.05rem);
+      line-height: 1.5;
+      color: #553b47;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-top: 22px;
+      min-height: 82px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 26px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transform-origin: center;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    #yesBtn {
+      background: #c94a72;
+      color: #ffffff;
+      z-index: 3;
+      box-shadow: 0 6px 16px rgba(201, 74, 114, 0.28);
+    }
+
+    #noBtn {
+      background: #f4e6eb;
+      color: #7c354c;
+      z-index: 1;
+    }
+
+    #statusNote {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      min-height: 1.2em;
+      color: #9d3c5c;
+      font-weight: 600;
+    }
+
+    #celebrationScreen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      color: #ffffff;
+      padding: 20px 18px 28px;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+      background: transparent;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    #flowerCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: transparent;
+    }
+
+    .retro-caption {
+      text-align: center;
+      z-index: 15;
+      max-width: 520px;
+      width: 100%;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      font-size: clamp(0.85rem, 4.2vw, 1.08rem);
+      line-height: 1.55;
+      margin-bottom: clamp(6px, 2.5dvh, 22px);
+    }
+
+    .retro-caption h3 {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #ffa4b2;
+      font-size: clamp(1.15rem, 4.8vw, 1.45rem);
+      margin: 0 0 6px;
+    }
+
+    .retro-caption p {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #ffc2cd;
+      max-width: 42ch;
+    }
+
+    .retro-caption .highlight {
+      color: #ff477e;
+      font-weight: 700;
+    }
+
+    .retro-caption .sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #9c8f96;
+      font-size: 0.78em;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="petals-bg" id="petalsBg" aria-hidden="true"></div>
+
+  <div class="card" id="askCard">
+    <div class="lily-header" aria-hidden="true">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+        <path d="M32 34C24 22 12 20 8 28C16 32 23 35 32 36Z" fill="#f9d6e0" stroke="#c94a72" stroke-width="1.5"/>
+        <path d="M32 34C40 22 52 20 56 28C48 32 41 35 32 36Z" fill="#f9d6e0" stroke="#c94a72" stroke-width="1.5"/>
+        <path d="M32 33C26 17 29 8 32 6C35 8 38 17 32 33Z" fill="#fff9fb" stroke="#c94a72" stroke-width="1.5"/>
+        <path d="M32 36C22 42 15 51 20 56C26 53 30 45 32 37Z" fill="#fff9fb" stroke="#c94a72" stroke-width="1.5"/>
+        <path d="M32 36C42 42 49 51 44 56C38 53 34 45 32 37Z" fill="#fff9fb" stroke="#c94a72" stroke-width="1.5"/>
+        <path d="M32 34L27 22M32 34L37 22M32 34L32 19" stroke="#d97706" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="27" cy="21" r="2" fill="#f59e0b"/>
+        <circle cx="37" cy="21" r="2" fill="#f59e0b"/>
+        <circle cx="32" cy="18" r="2" fill="#f59e0b"/>
+      </svg>
+    </div>
+
+    <div class="photo-box">
+      <span id="placeholderText">Add a photo below</span>
+      <img id="previewImg" alt="Valentine photo for Ryn" />
+    </div>
+
+    <label class="upload-label" for="photoInput">Choose a picture</label>
+    <input type="file" id="photoInput" accept="image/*" />
+
+    <h1>Ryn, would you be my Valentine?</h1>
+    <p>Fashionably late, still meant it—what do you say?</p>
+
+    <div class="buttons">
+      <button id="yesBtn" type="button">Yes</button>
+      <button id="noBtn" type="button">No</button>
+    </div>
+
+    <div id="statusNote" aria-live="polite"></div>
+  </div>
+
+  <div id="celebrationScreen">
+    <canvas id="flowerCanvas"></canvas>
+    <div class="retro-caption">
+      <h3>Ryn, officially my Valentine!</h3>
+      <p>
+        If I had a <span class="highlight">single flower</span> for every time I think about you,
+        I could walk forever in my garden.
+      </p>
+      <div class="sub">this is what happens when I hyperfixate/get bored lmao</div>
+    </div>
+  </div>
+
+  <script>
+    const petalsBg = document.getElementById('petalsBg');
+    const photoInput = document.getElementById('photoInput');
+    const previewImg = document.getElementById('previewImg');
+    const placeholderText = document.getElementById('placeholderText');
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const statusNote = document.getElementById('statusNote');
+    const askCard = document.getElementById('askCard');
+    const celebrationScreen = document.getElementById('celebrationScreen');
+    const canvas = document.getElementById('flowerCanvas');
+    const ctx = canvas.getContext('2d');
+
+    for (let i = 0; i < 14; i++) {
+      const petal = document.createElement('span');
+      petal.className = `petal${i % 2 === 0 ? ' white' : ''}`;
+      petal.style.left = `${(i * 7.3) % 100}%`;
+      petal.style.animationDuration = `${6 + (i % 5) * 1.4}s`;
+      petal.style.animationDelay = `${(i % 6) * 0.9}s`;
+      petalsBg.appendChild(petal);
+    }
+
+    let yesScale = 1;
+    let noScale = 1;
+    let noClicks = 0;
+    let animationStarted = false;
+
+    const noMessages = [
+      "Yes just got bigger.",
+      "Try tapping Yes instead, Ryn.",
+      "No is getting smaller...",
+      "Almost tiny! Just hit Yes."
+    ];
+
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      previewImg.src = URL.createObjectURL(file);
+      previewImg.style.display = 'block';
+      placeholderText.style.display = 'none';
+    });
+
+    noBtn.addEventListener('click', () => {
+      noClicks++;
+      yesScale = Math.min(yesScale + 0.25, 2.7);
+      noScale = Math.max(noScale - 0.16, 0.22);
+
+      yesBtn.style.transform = `scale(${yesScale})`;
+      noBtn.style.transform = `scale(${noScale})`;
+      statusNote.textContent = noMessages[(noClicks - 1) % noMessages.length];
+
+      if (noScale <= 0.25) {
+        noBtn.style.opacity = '0.35';
+      }
+    });
+
+    // Parametric 3D Lily Bouquet Generator
+    let points = [];
+    let stars = [];
+    let angleY = 0;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // Rotate a 3D point around X then Y
+    function rotate3D(x, y, z, rx, ry) {
+      const cosX = Math.cos(rx), sinX = Math.sin(rx);
+      const y1 = y * cosX - z * sinX;
+      const z1 = y * sinX + z * cosX;
+
+      const cosY = Math.cos(ry), sinY = Math.sin(ry);
+      const x2 = x * cosY + z1 * sinY;
+      const z2 = -x * sinY + z1 * cosY;
+      return { x: x2, y: y1, z: z2 };
+    }
+
+    // Build a single 3D lily flower (6 recurved petals + 6 stamens with anthers)
+    function addLilyBloom(cx, cy, cz, scale, tiltX, tiltZ, palette, chars) {
+      const petalCount = 6;
+      const uSteps = 14; // along petal length (0 to 1)
+      const vSteps = 10; // across petal width (-1 to 1)
+
+      for (let p = 0; p < petalCount; p++) {
+        const baseAzimuth = (p * Math.PI * 2) / petalCount + (p % 2 === 1 ? 0.15 : 0);
+        const isInner = p % 2 === 1;
+        const maxLen = scale * (isInner ? 0.92 : 1.0);
+        const maxWidth = scale * (isInner ? 0.34 : 0.38);
+
+        for (let iu = 1; iu <= uSteps; iu++) {
+          const u = iu / uSteps; // 0 = throat, 1 = tip
+          // Lily petal profile: narrow base, wide mid-blade, pointed/recurved tip
+          const widthProfile = Math.sin(Math.pow(u, 0.72) * Math.PI) * (1 - 0.25 * u * u);
+          // Cup outward then curl gracefully backward at the tip
+          const radialDist = Math.sin(u * Math.PI * 0.62) * maxLen * (0.35 + 0.75 * u);
+          const curlDrop = Math.pow(Math.max(0, u - 0.45), 1.85) * maxLen * 0.95 - (1 - Math.cos(u * Math.PI * 0.5)) * scale * 0.22;
+
+          for (let iv = -vSteps; iv <= vSteps; iv++) {
+            const v = iv / vSteps; // -1 to 1
+            const edgeFactor = Math.abs(v);
+            if (edgeFactor > 1 && iu < uSteps - 1) continue;
+
+            // Slight V-fold trough down the center of each lily petal
+            const foldY = Math.abs(v) * scale * 0.05 * Math.sin(u * Math.PI);
+            const localX = v * maxWidth * widthProfile;
+            const localR = radialDist;
+            const localY = curlDrop + foldY;
+
+            // Rotate petal around its own axis
+            const px = localR * Math.cos(baseAzimuth) - localX * Math.sin(baseAzimuth);
+            const pz = localR * Math.sin(baseAzimuth) + localX * Math.cos(baseAzimuth);
+            const py = localY;
+
+            // Apply bloom tilt
+            const tilted = rotate3D(px, py, pz, tiltX, 0);
+            const finalTilt = rotate3D(tilted.x, tilted.y, tilted.z, 0, tiltZ);
+
+            // Color gradient: pale blush/cream throat -> pink/rose mid & tip
+            const t = Math.min(1, u * 0.85 + edgeFactor * 0.25);
+            const col = palette[p % palette.length];
+            const r = Math.round(col.base[0] * (1 - t) + col.tip[0] * t);
+            const g = Math.round(col.base[1] * (1 - t) + col.tip[1] * t);
+            const b = Math.round(col.base[2] * (1 - t) + col.tip[2] * t);
+
+            points.push({
+              x: cx + finalTilt.x,
+              y: cy + finalTilt.y,
+              z: cz + finalTilt.z,
+              r,
+              g,
+              b,
+              alpha: 0.85,
+              char: chars[(iu + Math.abs(iv) + p) % chars.length],
+              size: 8.5
+            });
+          }
+        }
+
+        // Lily stamen filament + golden anther tip
+        const stamenAngle = baseAzimuth + Math.PI / petalCount;
+        for (let s = 1; s <= 7; s++) {
+          const su = s / 7;
+          const sr = Math.sin(su * Math.PI * 0.55) * scale * 0.58;
+          const sy = -su * scale * 0.42 + Math.pow(su, 2.2) * scale * 0.25;
+          const sx = sr * Math.cos(stamenAngle);
+          const sz = sr * Math.sin(stamenAngle);
+          const rotS = rotate3D(sx, sy, sz, tiltX, tiltZ);
+
+          const isTip = s === 7;
+          points.push({
+            x: cx + rotS.x,
+            y: cy + rotS.y,
+            z: cz + rotS.z,
+            r: isTip ? 245 : 225,
+            g: isTip ? 165 : 195,
+            b: isTip ? 35 : 95,
+            alpha: 0.95,
+            char: isTip ? '✦' : '•',
+            size: isTip ? 9 : 7
+          });
+        }
+      }
+    }
+
+    // Build curved green stem & lance-shaped lily leaves
+    function addStemAndLeaves(topX, topY, topZ, bottomY, leafCount) {
+      const steps = 42;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const y = topY + (bottomY - topY) * t;
+        const swayX = topX * (1 - t) + Math.sin(t * Math.PI * 1.4) * 8;
+        const swayZ = topZ * (1 - t) + Math.cos(t * Math.PI * 1.2) * 8;
+        const radius = 3.2 - t * 1.2;
+
+        const ringPts = 8;
+        for (let k = 0; k < ringPts; k++) {
+          const a = (k * Math.PI * 2) / ringPts;
+          const shade = 0.75 + 0.25 * Math.cos(a);
+          points.push({
+            x: swayX + Math.cos(a) * radius,
+            y,
+            z: swayZ + Math.sin(a) * radius,
+            r: Math.round(48 * shade),
+            g: Math.round(135 * shade),
+            b: Math.round(58 * shade),
+            alpha: 0.9,
+            char: (i + k) % 2 === 0 ? '|' : ':',
+            size: 8
+          });
+        }
+      }
+
+      // Lanceolate lily leaves along the stem
+      for (let l = 0; l < leafCount; l++) {
+        const lt = 0.35 + (l / Math.max(1, leafCount - 1)) * 0.55;
+        const ly = topY + (bottomY - topY) * lt;
+        const lx = topX * (1 - lt) + Math.sin(lt * Math.PI * 1.4) * 8;
+        const lz = topZ * (1 - lt) + Math.cos(lt * Math.PI * 1.2) * 8;
+        const yaw = l * 2.15;
+        const leafLen = 46;
+
+        for (let s = 1; s <= 12; s++) {
+          const u = s / 12;
+          const w = Math.sin(u * Math.PI) * 7.5;
+          const archY = Math.sin(u * Math.PI * 0.7) * 14 - u * 8;
+          const dist = u * leafLen;
+
+          for (const side of [-1, 0, 1]) {
+            const localX = dist;
+            const localZ = side * w;
+            const localY = archY;
+
+            const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+            const rx = localX * cosY - localZ * sinY;
+            const rz = localX * sinY + localZ * cosY;
+
+            points.push({
+              x: lx + rx,
+              y: ly + localY,
+              z: lz + rz,
+              r: side === 0 ? 65 : 42,
+              g: side === 0 ? 155 : 122,
+              b: side === 0 ? 68 : 52,
+              alpha: 0.85,
+              char: side === 0 ? '/' : '*',
+              size: 7.5
+            });
+          }
+        }
+      }
+    }
+
+    function buildLilyBouquet() {
+      points = [];
+      stars = [];
+
+      const lilyPalette = [
+        { base: [255, 244, 248], tip: [244, 114, 154] }, // Pink & white lily
+        { base: [255, 250, 245], tip: [251, 166, 190] }, // Soft blush lily
+        { base: [255, 228, 236], tip: [219, 64, 118] }   // Rose-pink lily
+      ];
+      const lilyChars = ['✿', '❀', '*', '+', '·', '✦'];
+
+      // Arrange 5 distinct lilies in a balanced bouquet cluster
+      const blooms = [
+        { x: 0,   y: -62, z: 4,   s: 44, tx: 0.35, tz: 0.05 }, // Center top lily
+        { x: -42, y: -38, z: 14,  s: 40, tx: 0.55, tz: -0.45 }, // Left lily
+        { x: 42,  y: -36, z: 12,  s: 40, tx: 0.52, tz: 0.45 },  // Right lily
+        { x: -22, y: -12, z: 28,  s: 36, tx: 0.75, tz: -0.25 }, // Front-left lily
+        { x: 24,  y: -14, z: 24,  s: 36, tx: 0.72, tz: 0.28 }   // Front-right lily
+      ];
+
+      blooms.forEach((b, idx) => {
+        addLilyBloom(b.x, b.y, b.z, b.s, b.tx, b.tz, lilyPalette, lilyChars);
+        addStemAndLeaves(b.x * 0.65, b.y + b.s * 0.25, b.z * 0.65, 92, idx === 0 ? 4 : 2);
+      });
+
+      // Subtle background stars and tiny floating hearts
+      for (let i = 0; i < 130; i++) {
+        const isHeart = i % 11 === 0;
+        stars.push({
+          x: (Math.random() - 0.5) * 900,
+          y: (Math.random() - 0.5) * 900,
+          z: (Math.random() - 0.5) * 500,
+          char: isHeart ? '♥' : (i % 3 === 0 ? '✦' : '·'),
+          r: isHeart ? 255 : 235,
+          g: isHeart ? 120 : 215,
+          b: isHeart ? 160 : 230,
+          alpha: 0.25 + Math.random() * 0.65,
+          size: isHeart ? 11 : 8
+        });
+      }
+    }
+
+    function animate() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      angleY += 0.012;
+      const tiltX = 0.16;
+      const viewDist = 420;
+      const originX = w / 2;
+      const originY = h * 0.42;
+      const responsiveScale = Math.min(w / 390, h / 720, 1.35);
+
+      // Draw background stars & hearts
+      for (let i = 0; i < stars.length; i++) {
+        const st = stars[i];
+        const sx = originX + st.x * 0.75;
+        const sy = originY + st.y * 0.75;
+        if (sx < -20 || sx > w + 20 || sy < -20 || sy > h + 20) continue;
+        ctx.font = `${st.size}px ui-monospace, monospace`;
+        ctx.fillStyle = `rgba(${st.r}, ${st.g}, ${st.b}, ${st.alpha})`;
+        ctx.fillText(st.char, sx, sy);
+      }
+
+      // Project and depth-sort bouquet points so front petals overlap back petals naturally
+      const projected = [];
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        const rot = rotate3D(p.x, p.y, p.z, tiltX, angleY);
+        const depth = viewDist + rot.z;
+        if (depth <= 20) continue;
+
+        const persp = viewDist / depth;
+        const screenX = originX + rot.x * persp * responsiveScale;
+        const screenY = originY + rot.y * persp * responsiveScale;
+
+        projected.push({
+          x: screenX,
+          y: screenY,
+          z: rot.z,
+          scale: persp * responsiveScale,
+          p
+        });
+      }
+
+      projected.sort((a, b) => b.z - a.z);
+
+      for (let i = 0; i < projected.length; i++) {
+        const item = projected[i];
+        const { x, y, scale, p } = item;
+        if (x < -20 || x > w + 20 || y < -20 || y > h + 20) continue;
+
+        const fontSize = Math.max(6, Math.round(p.size * scale));
+        ctx.font = `${fontSize}px ui-monospace, monospace`;
+        ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${p.alpha})`;
+        ctx.fillText(p.p.char, x, y);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    yesBtn.addEventListener('click', () => {
+      askCard.style.transform = 'translateY(25px) scale(0.95)';
+      askCard.style.opacity = '0';
+
+      document.body.style.background = '#0d0910';
+      petalsBg.style.opacity = '0';
+
+      setTimeout(() => {
+        askCard.style.display = 'none';
+        celebrationScreen.style.display = 'flex';
+        resizeCanvas();
+        if (!animationStarted) {
+          animationStarted = true;
+          buildLilyBouquet();
+          animate();
+        }
+
+        setTimeout(() => {
+          celebrationScreen.style.opacity = '1';
+        }, 80);
+      }, 650);
+    });
+  </script>
+</body>
+</html>
